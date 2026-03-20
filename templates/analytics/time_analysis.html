@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}时间维度分析 - 销售数据分析系统{% endblock %}
+
+{% block page_title %}时间维度分析{% endblock %}
+
+{% block content %}
+{% if has_data %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-clock me-2"></i>时间粒度选择
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="btn-group" role="group">
+                    <a href="?period=D" class="btn btn-outline-primary {% if period == 'D' %}active{% endif %}">
+                        日趋势
+                    </a>
+                    <a href="?period=W" class="btn btn-outline-primary {% if period == 'W' %}active{% endif %}">
+                        周趋势
+                    </a>
+                    <a href="?period=M" class="btn btn-outline-primary {% if period == 'M' %}active{% endif %}">
+                        月趋势
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-graph-up me-2"></i>{{ period_name }}销售趋势图
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if trend_chart %}
+                <img src="data:image/png;base64,{{ trend_chart }}" class="chart-img mb-4" alt="销售趋势图">
+                {% endif %}
+                
+                <h6 class="mt-4">交互式图表</h6>
+                {% if interactive_chart %}
+                <div>{{ interactive_chart|safe }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightning me-2"></i>高峰时段分析
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result.peak_hours %}
+                <div class="alert alert-success">
+                    <h6 class="alert-heading">销售高峰时段</h6>
+                    <p class="mb-0">
+                        {% for hour in result.peak_hours %}
+                        <span class="badge bg-success me-2">{{ hour }}:00 - {{ hour|add:1 }}:00</span>
+                        {% endfor %}
+                    </p>
+                </div>
+                <p class="text-muted">建议在高峰时段增加促销活动，以提高销售额。</p>
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>分析建议
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        根据销售趋势调整库存水平
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        在销售高峰期增加营销活动
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        分析淡季原因并制定应对策略
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        节假日提前做好备货和促销准备
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle me-2"></i>暂无数据
+            </h4>
+            <p>请先上传销售数据以进行时间维度分析。</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">上传数据</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if interactive_chart %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+{% endif %}
+{% endblock %}

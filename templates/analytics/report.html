@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}分析报告 - 销售数据分析系统{% endblock %}
+
+{% block page_title %}分析报告{% endblock %}
+
+{% block content %}
+{% if has_data %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-file-text me-2"></i>销售分析报告
+                </h5>
+                <a href="{% url 'analytics:export_pdf' %}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-pdf me-1"></i>导出PDF
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h6>总销售额</h6>
+                                <h3>¥{{ basic_stats.total_sales|floatformat:2 }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h6>总订单数</h6>
+                                <h3>{{ basic_stats.total_orders }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h6>总用户数</h6>
+                                <h3>{{ basic_stats.total_users }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h6>客单价</h6>
+                                <h3>¥{{ basic_stats.avg_order_value|floatformat:2 }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border rounded p-4 bg-light">
+                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit; font-size: 1rem;">{{ summary }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-download me-2"></i>报告导出
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>点击下方按钮导出完整的PDF分析报告，包含所有核心指标和运营建议。</p>
+                <a href="{% url 'analytics:export_pdf' %}" class="btn btn-danger btn-lg">
+                    <i class="bi bi-file-pdf me-2"></i>导出PDF报告
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle me-2"></i>暂无数据
+            </h4>
+            <p>请先上传销售数据以生成分析报告。</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">上传数据</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}交易维度分析 - 销售数据分析系统{% endblock %}
+
+{% block page_title %}交易维度分析{% endblock %}
+
+{% block content %}
+{% if has_data %}
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pie-chart me-2"></i>支付方式占比
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                {% if pie_chart %}
+                <img src="data:image/png;base64,{{ pie_chart }}" class="chart-img" alt="支付方式占比">
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-credit-card me-2"></i>支付方式统计
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result.payment_methods %}
+                <div class="list-group">
+                    {% for item in result.payment_methods %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span>{{ item.method }}</span>
+                            <span class="fw-bold">¥{{ item.total_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>{{ item.order_count }} 笔订单</span>
+                            {% with total=result.payment_methods|dictsum:'total_amount' %}
+                            {% if total > 0 %}
+                            <span>占比 {{ item.total_amount|div:total|mul:100|floatformat:1 }}%</span>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-check-circle me-2"></i>订单转化率
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="display-4 text-primary mb-2">
+                    {{ result.conversion_rate|floatformat:2 }}%
+                </div>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {{ result.conversion_rate }}%;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-arrow-repeat me-2"></i>用户复购率
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="display-4 text-info mb-2">
+                    {{ result.repurchase_rate|floatformat:2 }}%
+                </div>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar bg-info" role="progressbar" 
+                         style="width: {{ result.repurchase_rate|mul:100 }}%;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>运营建议
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>支付方式优化建议</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                针对主流支付方式提供专属优惠
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                优化支付流程，减少支付 abandonment
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                考虑新增更多支付方式
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>用户留存建议</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                通过会员体系提升用户复购率
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                建立积分兑换和忠诚度计划
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                定期推送个性化优惠信息
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle me-2"></i>暂无数据
+            </h4>
+            <p>请先上传销售数据以进行交易维度分析。</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">上传数据</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
