@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}首页概览 - 销售数据分析系统{% endblock %}
+
+{% block page_title %}首页概览{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">欢迎使用电商销售数据分析系统</h5>
+                <p class="card-text">本系统支持销售数据的上传、多维度分析、可视化展示以及分析报告生成。</p>
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">
+                    <i class="bi bi-upload me-2"></i>上传数据
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if has_data %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <h5 class="mb-3">核心指标概览</h5>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                                   
+                <h6 class="card-title">总销售额</h6>
+                                    <h3>¥{{ basic_stats.total_sales|floatformat:2 }}</h3>
+                </div>
+                <i class="bi bi-currency-yen" style="font-size: 2rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-3 col-md-6 mb-4">
+    <div class="card stat-card bg-success text-white">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="card-title">总订单数</h6>
+                    <h3>{{ basic_stats.total_orders }}</h3>
+                </div>
+                <i class="bi bi-receipt" style="font-size: 2rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-3 col-md-6 mb-4">
+    <div class="card stat-card bg-info text-white">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="card-title">总用户数</h6>
+                    <h3>{{ basic_stats.total_users }}</h3>
+                </div>
+                <i class="bi bi-people" style="font-size: 2rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-3 col-md-6 mb-4">
+    <div class="card stat-card bg-warning text-white">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="card-title">客单价</h6>
+                    <h3>¥{{ basic_stats.avg_order_value|floatformat:2 }}</h3>
+                </div>
+                <i class="bi bi-graph-up" style="font-size: 2rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">快速功能入口</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{% url 'analytics:time_analysis' %}" class="text-decoration-none">
+                            <div class="d-flex flex-column align-items-center p-3 border rounded">
+                                <i class="bi bi-clock" style="font-size: 3rem;" class="text-primary mb-2"></i>
+                                <span class="fw-bold">时间维度分析</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{% url 'analytics:product_analysis' %}" class="text-decoration-none">
+                            <div class="d-flex flex-column align-items-center p-3 border rounded">
+                                <i class="bi bi-box" style="font-size: 3rem;" class="text-success mb-2"></i>
+                                <span class="fw-bold">商品维度分析</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{% url 'analytics:user_analysis' %}" class="text-decoration-none">
+                            <div class="d-flex flex-column align-items-center p-3 border rounded">
+                                <i class="bi bi-people" style="font-size: 3rem;" class="text-info mb-2"></i>
+                                <span class="fw-bold">用户维度分析</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{% url 'analytics:transaction_analysis' %}" class="text-decoration-none">
+                            <div class="d-flex flex-column align-items-center p-3 border rounded">
+                                <i class="bi bi-credit-card" style="font-size: 3rem;" class="text-warning mb-2"></i>
+                                <span class="fw-bold">交易维度分析</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle me-2"></i>暂无数据
+            </h4>
+            <p>请先上传销售数据以开始分析。</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">上传数据</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

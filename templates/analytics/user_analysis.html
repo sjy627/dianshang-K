@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}用户维度分析 - 销售数据分析系统{% endblock %}
+
+{% block page_title %}用户维度分析{% endblock %}
+
+{% block content %}
+{% if has_data %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-thermometer-half me-2"></i>省份销售额分布热力图
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                {% if heatmap %}
+                <img src="data:image/png;base64,{{ heatmap }}" class="chart-img" alt="省份分布热力图">
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-geo-alt me-2"></i>省份消费分布 (Top15)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result.province_distribution %}
+                <div class="list-group">
+                    {% for item in result.province_distribution|slice:":15" %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span>
+                                <span class="badge bg-primary rounded-pill me-2">{{ forloop.counter }}</span>
+                                {{ item.province }}
+                            </span>
+                            <span class="fw-bold">¥{{ item.total_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            {% with max_amount=result.province_distribution.0.total_amount %}
+                            {% if max_amount > 0 %}
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ item.total_amount|div:max_amount|mul:100 }}%;">
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calculator me-2"></i>用户消费指标
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 text-center">
+                            <i class="bi bi-currency-yen text-primary" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">客单价</h6>
+                            <h4>¥{{ result.avg_order_value|floatformat:2 }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 text-center">
+                            <i class="bi bi-people text-success" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">覆盖省份数</h6>
+                            <h4>{{ result.province_distribution|length }}</h4>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if result.province_distribution %}
+                <div class="mt-4 alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="bi bi-star me-2"></i>重点关注省份
+                    </h6>
+                    <p class="mb-0">
+                        <strong>{{ result.province_distribution.0.province }}</strong> 是消费能力最强的省份，
+                        销售额达到 ¥{{ result.province_distribution.0.total_amount|floatformat:2 }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>运营建议
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        针对高消费省份增加区域定向营销
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        分析不同省份用户的消费偏好
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        针对低消费省份制定市场拓展策略
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        通过提高客单价来提升整体销售额
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle me-2"></i>暂无数据
+            </h4>
+            <p>请先上传销售数据以进行用户维度分析。</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">上传数据</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

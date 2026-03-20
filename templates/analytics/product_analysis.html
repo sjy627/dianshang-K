@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}商品维度分析 - 销售数据分析系统{% endblock %}
+
+{% block page_title %}商品维度分析{% endblock %}
+
+{% block content %}
+{% if has_data %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart me-2"></i>商品类别销售额排行
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if category_chart %}
+                <img src="data:image/png;base64,{{ category_chart }}" class="chart-img mb-4" alt="商品类别排行">
+                {% endif %}
+                
+                <h6 class="mt-4">交互式图表</h6>
+                {% if interactive_chart %}
+                <div>{{ interactive_chart|safe }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-fire me-2"></i>热销商品类别
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result.hot_products %}
+                <div class="list-group">
+                    {% for item in result.hot_products %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-success rounded-pill me-2">{{ forloop.counter }}</span>
+                            {{ item.product_category }}
+                        </div>
+                        <span class="fw-bold">¥{{ item.payment_amount|floatformat:2 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>需关注商品类别
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result.cold_products %}
+                <div class="list-group">
+                    {% for item in result.cold_products %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-warning rounded-pill me-2">{{ forloop.counter }}</span>
+                            {{ item.product_category }}
+                        </div>
+                        <span class="fw-bold">¥{{ item.payment_amount|floatformat:2 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-table me-2"></i>商品类别详细数据
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result.category_ranking %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>商品类别</th>
+                                <th>销售额</th>
+                                <th>销量</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in result.category_ranking %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ item.product_category }}</td>
+                                <td>¥{{ item.payment_amount|floatformat:2 }}</td>
+                                <td>{{ item.sales_quantity }}</td>
+                                <td>
+                                    {% with total=result.category_ranking|dictsum:'payment_amount' %}
+                                    {% if total > 0 %}
+                                    {{ item.payment_amount|div:total|mul:100|floatformat:1 }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-info-circle me-2"></i>暂无数据
+            </h4>
+            <p>请先上传销售数据以进行商品维度分析。</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{% url 'analytics:upload' %}" class="btn btn-primary">上传数据</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if interactive_chart %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+{% endif %}
+{% endblock %}
